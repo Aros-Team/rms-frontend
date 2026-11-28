@@ -1,0 +1,39 @@
+@startuml order-placement
+title Waiter places an order and the kitchen reacts (reconstructed 2026-11-28)
+
+actor Mesero
+participant "Table picker" as Picker
+participant "floor-layout service" as Floor
+participant "OrderCreationForm" as Form
+participant "Order service" as Orders
+participant "WebSocket" as WS
+participant "Kitchen board" as Kitchen
+participant "RMS REST API" as API
+participant "Realtime gateway" as Gateway
+
+Mesero -> Picker : open the waiter workspace
+Picker -> Floor : GET /v1/floor-layout/map
+Floor -> API : request
+API --> Floor : areas, placed tables, free/occupied state
+Floor --> Picker : only free tables are selectable
+
+Mesero -> Picker : tap a free table
+Picker -> Form : tableId + areaId
+Mesero -> Form : add products, options, notes
+Form -> Orders : create(order)
+Orders -> API : POST /v1/orders
+API --> Orders : 200 { data: OrderResponse }
+Orders --> Form : order id + totals
+
+API -> Gateway : order created
+Gateway -> WS : /topic/orders/created
+WS -> Kitchen : patch the queue (no refetch)
+Kitchen --> Mesero : ticket visible on the station board
+
+Mesero -> Kitchen : "Listo" when the line is ready
+Kitchen -> API : detail line ready
+API -> Gateway : /topic/orders/ready
+Gateway -> WS : event
+WS -> Form : update the order dock state
+
+@enduml

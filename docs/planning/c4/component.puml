@@ -1,0 +1,37 @@
+@startuml c4-component
+!include <C4/C4_Component>
+
+title RMS Frontend — Components of the Angular SPA (reconstructed 2026-11-28)
+
+Container_Boundary(spa, "Angular SPA") {
+  Component(router, "Router + guards", "app.routes.ts, Auth/Role/Area/Redirect guards", "Mounts the four shells and the worker module registry")
+  Component(interceptors, "HTTP interceptors", "url, jwt, error, envelope", "Base URL, bearer, refresh-and-replay, {data} unwrap")
+  Component(services, "Domain services", "core/services/*", "Orders, products, payments, payroll, schedules, analytics, settings")
+  Component(cache, "ResourceCache", "core/cache/resource-cache", "Signal cache with TTL, stale-while-revalidate, patchData")
+  Component(realtime, "WebSocket service", "core/services/websocket", "STOMP singleton, ref-counted topics, reconnect")
+  Component(admin, "Admin area", "areas/admin", "Dashboard, orders, team, manage, analytics, settings, chat")
+  Component(cashier, "Cashier area", "areas/cashier", "Order charge, pending board, receipts, cash shift")
+  Component(worker, "Worker area", "areas/worker", "Waiter, kitchen, my schedule, worker landing")
+  Component(shared, "Shared UI + models", "shared/ui, shared/models, shared/lib", "Primitives, DTOs, adapters, pipes")
+}
+
+System_Ext(api, "RMS REST API")
+System_Ext(ws, "Realtime gateway")
+
+Rel(router, admin, "Mounts")
+Rel(router, worker, "Mounts")
+Rel(router, cashier, "Mounts via worker module registry")
+Rel(admin, services, "Calls")
+Rel(worker, services, "Calls")
+Rel(cashier, services, "Calls")
+Rel(services, interceptors, "All HTTP passes through")
+Rel(interceptors, api, "HTTPS/JSON")
+Rel(services, cache, "Caches reads")
+Rel(realtime, ws, "Subscribes")
+Rel(admin, realtime, "Connects and listens")
+Rel(worker, realtime, "Connects and listens")
+Rel(admin, shared, "Renders with")
+Rel(worker, shared, "Renders with")
+Rel(cashier, shared, "Renders with")
+
+@enduml

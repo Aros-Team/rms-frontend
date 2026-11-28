@@ -1,0 +1,45 @@
+@startuml login
+title Login with two-factor and refresh (reconstructed 2026-11-28)
+
+actor User
+participant "LoginForm" as UI
+participant "AuthGuard" as Guard
+participant "Auth service" as Auth
+participant "errorInterceptor" as Err
+participant "envelopeInterceptor" as Env
+participant "RMS REST API" as API
+
+User -> UI : email + password
+UI -> Auth : login(credentials)
+Auth -> API : POST /auth
+API --> Env : 200 { data: { type, accessToken, refreshToken } }
+Env --> Auth : unwrapped payload
+
+alt type = TFA_REQUIRED
+  Auth --> UI : challenge
+  UI -> User : ask for the 6-digit code
+  User -> UI : code
+  UI -> Auth : verify(code)
+  Auth -> API : POST /auth/verify
+  API --> Env : 200 { data: tokens }
+  Env --> Auth : tokens
+else type = SUCCESS
+  Auth --> Auth : store rms_access / rms_refresh cookies
+end
+
+UI -> Guard : navigate to returnUrl or role home
+Guard -> Auth : user loaded?
+Auth -> API : GET /auth
+API --> Env : 200 { data: UserInfo }
+Env --> Auth : UserInfo
+
+alt route needs an area the user does not have
+  Guard --> User : /forbidden
+else token expired mid-session
+  Err -> Auth : refreshOnce()
+  Auth -> API : POST /auth/refresh
+  API --> Auth : new token pair
+  Err -> API : replay the original request once
+end
+
+@enduml

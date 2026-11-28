@@ -1,0 +1,27 @@
+@startuml c4-context
+!include <C4/C4_Context>
+
+title RMS — System context (reconstructed 2026-11-28)
+
+Person(admin, "Administrador", "Runs the restaurant: catalog, team, analytics, settings")
+Person(cashier, "Cajero", "Charges orders, opens/closes the cash shift")
+Person(waiter, "Mesero", "Picks tables on the floor map and places orders")
+Person(cook, "Cocina", "Works the TV preparation board by station")
+
+System(frontend, "RMS Frontend (this repo)", "Angular 21 workspace: admin, cashier, waiter, kitchen")
+
+System_Ext(api, "RMS REST API", "Domain authority: orders, catalog, inventory, payroll, analytics, auth")
+System_Ext(ws, "RMS Realtime Gateway", "STOMP over WebSocket: orders, tables, inventory, notifications")
+System_Ext(agent, "Agent service (abi)", "Chat stream consumed by the admin chat")
+System_Ext(nginx, "Static host (nginx)", "Serves the SPA bundle with CSP, HSTS and SPA fallback")
+
+Rel(admin, frontend, "Uses", "HTTPS")
+Rel(cashier, frontend, "Uses", "HTTPS")
+Rel(waiter, frontend, "Uses", "HTTPS / mobile browser")
+Rel(cook, frontend, "Uses", "HTTPS / TV browser")
+Rel(frontend, api, "Commands and queries", "JSON over HTTPS, JWT")
+Rel(frontend, ws, "Subscribes and receives events", "STOMP over WSS")
+Rel(frontend, agent, "Sends chat prompts", "SSE over HTTPS")
+Rel(nginx, frontend, "Serves", "HTTPS")
+
+@enduml

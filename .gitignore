@@ -1,6 +1,12 @@
+# Harness: durable state only. Stage and history are tracked; session files are not.
 progress/*
 !/progress/history.md
-activities.json
+/activities.json
+/.harness/*
+!/.harness/state.json
+
+# Generated documentation (Compodoc output, never hand-edited)
+docs/generated/
 .impeccable/*
 # Compiled output
 **/dist

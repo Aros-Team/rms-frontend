@@ -33,7 +33,9 @@ jobs:
         run: npm i
 
       - name: Check code format and linting
-        run: npm run lint:check
+        run: |
+          npm run format:check
+          npm run lint:check
 
   run_tests:
     runs-on: ubuntu-latest

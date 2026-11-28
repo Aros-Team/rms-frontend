@@ -1,0 +1,30 @@
+@startuml c4-container
+!include <C4/C4_Container>
+
+title RMS Frontend — Containers (reconstructed 2026-11-28)
+
+Person(admin, "Administrador")
+Person(worker, "Trabajador (cajero / mesero / cocina)")
+
+System_Boundary(browser, "Browser") {
+  Container(spa, "Angular SPA", "Angular 21, zoneless, standalone components", "Routing, guards, workspaces, signals, ResourceCache")
+  Container(sw, "Service worker", "ngsw-worker.js", "App-shell precache and asset cache; disabled in dev")
+}
+
+System_Boundary(host, "Static host") {
+  Container(nginx, "nginx", "nginx:stable-alpine", "SPA fallback, CSP, HSTS, compression")
+}
+
+System_Ext(api, "RMS REST API", "Spring backend", "Domain authority; RFC 7807 errors; OpenAPI at /v3/api-docs")
+System_Ext(ws, "Realtime gateway", "STOMP/WebSocket", "Topics for orders, tables, inventory, notifications")
+System_Ext(agent, "Agent service", "abi.aros.services", "Chat stream for admins")
+
+Rel(admin, spa, "Uses")
+Rel(worker, spa, "Uses")
+Rel(nginx, spa, "Delivers bundle")
+Rel(spa, sw, "Registers in production")
+Rel(spa, api, "HTTP/JSON", "JWT bearer, {data} envelope, pagination adapters")
+Rel(spa, ws, "STOMP subscribe/publish", "Bearer on CONNECT, re-subscribe on reconnect")
+Rel(spa, agent, "Chat stream", "fetch + server-sent lines")
+
+@enduml

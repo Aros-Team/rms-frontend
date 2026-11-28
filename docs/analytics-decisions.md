@@ -1,6 +1,6 @@
 # AN-01-01 Decision Register — Analytics Section
 
-> Author: orchestrator session 2026-07-17. Companion contract: `docs/analytics.md` + `docs/contracts/analytics.yaml` (formally `docs/analytics.yaml`). Implementation rules: `docs/conventions.md`, `docs/architecture.md`, `docs/DESIGN.md`.
+> Author: orchestrator session 2026-07-17. Companion contract: `docs/analytics.md` + `docs/contracts/analytics.yaml` (formally `docs/analytics.yaml`). Implementation rules: `docs/harness/conventions.md`, `docs/planning/architecture.md`, `docs/DESIGN.md`.
 
 ## 1. Scope
 
