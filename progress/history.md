@@ -854,3 +854,48 @@ What changed:
 Verification: `npm run lint:check` clean, `npm run format:check` clean,
 `npm run design:check` OK, `npm run build` OK and `npm test` 187 files / 1,742
 tests green.
+
+## Harness migration — two-stage model
+
+- at: 2026-11-28
+- from: v1 (`scripts/harness.js`, 8 sequential blocks, typed activities,
+  `implementation-reviewer` agent, no stage, no backlog, no planning docs)
+- engine: `scripts/harness.mjs` + `harness-lib.mjs` + `harness-lib.spec.mjs`
+  (17 cases, 165 ms) + `build_harness.mjs`; `scripts/harness.js` and
+  `scripts/build_harness.js` removed (no compatibility layer)
+- guard: `.opencode/plugins/harness-guard.js`; verified in a fixture:
+  planning rejects `src/**`, allows `docs/planning/**`; an incomplete batch
+  rejects edits naming the missing activity; a complete batch allows `touches`
+  and rejects paths outside them plus `activities.json`
+- roles: orchestrator/executor replaced; `implementation-reviewer` deleted
+  (review is the user, exit `3` + `--approve-story`)
+- state: `.harness/state.json` tracked, `stage: planning`; `activities.json`
+  (empty), `progress/current.md`, `docs/generated/**` ignored
+- foundation: reconstructed from the code on 2026-11-28 —
+  `docs/planning/{overview,architecture,stack,structure,contracts}.md`,
+  C4 context/container/component, `login` + `order-placement` sequences,
+  ADR 0001 (this migration), 0002 (money/envelope, reconstructed),
+  0003 (Oxlint/Oxfmt toolchain, reconstructed)
+- `BACKLOG.md`: 5 coarse stories (weekly calendar proof, docblock baseline,
+  API contract publication, browser suites in CI, debt)
+- docs: `docs/harness/{verification,development,testing,conventions,
+  CHECKPOINTS,structure,architecture,git-tracking}.md` replace the v1
+  `docs/{architecture,conventions,verification,CHECKPOINTS}.md` (deleted;
+  product facts moved to `docs/planning/`); `docs/DESIGN.md` and
+  `docs/testing.md` kept
+- docsgen: Compodoc added (`npm run docs:gen`, ~50 s, output ignored);
+  docblock gate `scripts/check-docblocks.mjs` with 523 legacy symbols
+  grandfathered in `docs/harness/docblock-baseline.txt`
+- gates: format/lint/type/test/build/structure/docs/docsgen/docblocks wired;
+  `contract` left `null` because `contract:shapes` needs the live API
+- CI: `review_dev.yml` now also runs `npm run format:check`
+- evidence: `--planning` green (structure, 5 stories, 11 docs, 5 diagrams,
+  docsgen config); `--activity ACT-01` and `--start-dev` exit non-zero in
+  planning; `git check-ignore` separates state from session files
+- approved by: pending (user approval required before `--start-dev`)
+
+## PLANNING -> DEVELOPMENT
+
+- at: 2026-11-28T17:10:14.450Z
+- approved by: jorge
+- planning is closed: it cannot be re-entered.
