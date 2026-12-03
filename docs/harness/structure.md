@@ -25,6 +25,7 @@ docs/
   planning/                    foundation: overview, architecture, stack,
                                structure, contracts, adr/, c4/, sequences/
   harness/                     how verification works (this folder)
+    activities.schema.json     JSON Schema for activities.json
   DESIGN.md                    visual system and design gate
   generated/                   Compodoc output (build output, ignored)
 scripts/
